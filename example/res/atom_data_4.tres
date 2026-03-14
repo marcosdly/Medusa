@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="AtomData" load_steps=2 format=3 uid="uid://5kk7q1is6scy"]
+
+[ext_resource type="Script" uid="uid://d2272kg7j5kg2" path="res://addons/medusa/resources/atom_data.gd" id="1_nsn31"]
+
+[resource]
+script = ExtResource("1_nsn31")
+id = &"fourth"
+title = "Fourth Ref"
+metadata/_custom_type_script = "uid://d2272kg7j5kg2"

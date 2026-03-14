@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="MedusaDB" load_steps=2 format=3 uid="uid://bq3uynsa1kce1"]
+
+[ext_resource type="Script" uid="uid://d20ahj2vyry3d" path="res://addons/medusa/resources/medusa_db.gd" id="1_7sr77"]
+
+[resource]
+script = ExtResource("1_7sr77")
+metadata/_custom_type_script = "uid://d20ahj2vyry3d"

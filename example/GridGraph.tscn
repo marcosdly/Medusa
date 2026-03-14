@@ -1,0 +1,155 @@
+[gd_scene load_steps=12 format=3 uid="uid://d0rlyp38dy2mc"]
+
+[ext_resource type="Script" uid="uid://biugrn3nnw5go" path="res://addons/medusa/nodes/graph.gd" id="1_wgunl"]
+[ext_resource type="Resource" uid="uid://bq3uynsa1kce1" path="res://example/res/data_base.tres" id="2_mlfqw"]
+[ext_resource type="Script" uid="uid://via0ut3qesyy" path="res://addons/medusa/resources/graph_lines/graph_debug_line.gd" id="3_ydvlf"]
+[ext_resource type="Texture2D" uid="uid://c3siegv2s8mte" path="res://example/Cursor.png" id="4_wgunl"]
+[ext_resource type="PackedScene" uid="uid://dh8swf32ab1k7" path="res://example/Atom.tscn" id="5_cyli4"]
+[ext_resource type="Resource" uid="uid://dyy4yvhav58qw" path="res://example/res/atom_data_2.tres" id="6_joiwg"]
+[ext_resource type="Resource" uid="uid://cccg8jkdnwixs" path="res://example/res/atom_data_3.tres" id="7_m6fw7"]
+[ext_resource type="Resource" uid="uid://5kk7q1is6scy" path="res://example/res/atom_data_4.tres" id="8_p41es"]
+[ext_resource type="Resource" uid="uid://buylqpvymw141" path="res://example/res/atom_data_1.tres" id="9_fi85s"]
+[ext_resource type="Script" uid="uid://coonbg254yj3b" path="res://addons/medusa/nodes/graph_branch.gd" id="10_412al"]
+
+[sub_resource type="Resource" id="Resource_cavsl"]
+script = ExtResource("3_ydvlf")
+metadata/_custom_type_script = "uid://via0ut3qesyy"
+
+[node name="GridTest" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_wgunl")
+database = ExtResource("2_mlfqw")
+graph_lines = SubResource("Resource_cavsl")
+drag_input = false
+boundary_shape = 1
+use_grid_snap = true
+focus_system = 1
+cursor_texture = ExtResource("4_wgunl")
+metadata/_custom_type_script = "uid://biugrn3nnw5go"
+
+[node name="Atom_6" parent="." instance=ExtResource("5_cyli4")]
+layout_mode = 0
+offset_left = 384.0
+offset_top = 256.0
+offset_right = 444.0
+offset_bottom = 316.0
+
+[node name="Atom_2" parent="." instance=ExtResource("5_cyli4")]
+layout_mode = 0
+offset_left = 840.0
+offset_top = 456.0
+offset_right = 900.0
+offset_bottom = 516.0
+data = ExtResource("6_joiwg")
+color = Color(0.8, 1, 0.4, 1)
+
+[node name="Atom_3" parent="." instance=ExtResource("5_cyli4")]
+layout_mode = 0
+offset_left = 640.0
+offset_top = 456.0
+offset_right = 700.0
+offset_bottom = 516.0
+data = ExtResource("7_m6fw7")
+connected_paths = Array[NodePath]([NodePath("../Atom_4"), NodePath("../Atom_5"), NodePath("")])
+color = Color(0.8, 1, 0.4, 1)
+
+[node name="Atom_4" parent="." instance=ExtResource("5_cyli4")]
+layout_mode = 0
+offset_left = 840.0
+offset_top = 256.0
+offset_right = 900.0
+offset_bottom = 316.0
+data = ExtResource("8_p41es")
+color = Color(0.8, 1, 0.4, 1)
+
+[node name="Atom_5" parent="." instance=ExtResource("5_cyli4")]
+layout_mode = 0
+offset_left = 640.0
+offset_top = 640.0
+offset_right = 700.0
+offset_bottom = 700.0
+
+[node name="Atom_1" parent="." instance=ExtResource("5_cyli4")]
+layout_mode = 0
+offset_left = 640.0
+offset_top = 256.0
+offset_right = 700.0
+offset_bottom = 316.0
+data = ExtResource("9_fi85s")
+connected_paths = Array[NodePath]([NodePath("../Atom_3"), NodePath("../Atom_6"), NodePath("../Atom_2")])
+navigation_paths = Dictionary[StringName, NodePath]({
+&"ui_down": NodePath(""),
+&"ui_left": NodePath("../Atom_3"),
+&"ui_right": NodePath("../Atom_2"),
+&"ui_up": NodePath("")
+})
+color = Color(0.8, 1, 0.4, 1)
+
+[node name="GraphBranch" type="Control" parent="."]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 408.0
+offset_top = -316.0
+offset_right = 458.0
+offset_bottom = -266.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("10_412al")
+physics_enabled = false
+metadata/_custom_type_script = "uid://coonbg254yj3b"
+
+[node name="Atom_10" parent="GraphBranch" instance=ExtResource("5_cyli4")]
+layout_mode = 0
+offset_left = -148.0
+offset_top = 97.0
+offset_right = -88.0
+offset_bottom = 157.0
+connected_paths = Array[NodePath]([NodePath("../Atom_8")])
+is_static = true
+
+[node name="Atom_9" parent="GraphBranch" instance=ExtResource("5_cyli4")]
+layout_mode = 0
+offset_left = 44.0
+offset_top = -95.0
+offset_right = 104.0
+offset_bottom = -35.0
+connected_paths = Array[NodePath]([NodePath("../Atom_10")])
+is_static = true
+
+[node name="Atom_8" parent="GraphBranch" instance=ExtResource("5_cyli4")]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 97.0
+offset_right = 104.0
+offset_bottom = 157.0
+connected_paths = Array[NodePath]([NodePath("../Atom_11")])
+is_static = true
+
+[node name="Atom_7" parent="GraphBranch" instance=ExtResource("5_cyli4")]
+layout_mode = 0
+offset_left = -148.0
+offset_top = -95.0
+offset_right = -88.0
+offset_bottom = -35.0
+data = ExtResource("9_fi85s")
+connected_paths = Array[NodePath]([NodePath("../Atom_9")])
+is_static = true
+color = Color(0.8, 1, 0.4, 1)
+
+[node name="Atom_11" parent="GraphBranch" instance=ExtResource("5_cyli4")]
+layout_mode = 0
+offset_left = 236.0
+offset_top = 97.0
+offset_right = 296.0
+offset_bottom = 157.0
+is_static = true

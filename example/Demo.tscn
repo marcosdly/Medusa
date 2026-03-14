@@ -1,0 +1,211 @@
+[gd_scene load_steps=7 format=3 uid="uid://3s4xl3kq1a27"]
+
+[ext_resource type="Script" uid="uid://b5owk8gn0bui1" path="res://example/demo.gd" id="1_oj3ls"]
+[ext_resource type="Resource" uid="uid://dx08q6khu3f32" path="res://example/res/progress_data.tres" id="2_0310j"]
+[ext_resource type="PackedScene" uid="uid://csyh1q8ccm7um" path="res://example/Graph.tscn" id="2_oj3ls"]
+[ext_resource type="PackedScene" uid="uid://dh8swf32ab1k7" path="res://example/Atom.tscn" id="3_ac728"]
+[ext_resource type="Resource" uid="uid://bq3uynsa1kce1" path="res://example/res/data_base.tres" id="5_ibh3a"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uxsok"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.09411765, 0.09411765, 0.09411765, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.2, 0.2, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Demo" type="Control" node_paths=PackedStringArray("graph")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_oj3ls")
+graph = NodePath("MainLayout/RightCol/Graph")
+progress_db = ExtResource("2_0310j")
+atom_template = ExtResource("3_ac728")
+
+[node name="MainLayout" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LeftPanel" type="PanelContainer" parent="MainLayout"]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_uxsok")
+
+[node name="LVBox" type="VBoxContainer" parent="MainLayout/LeftPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="L_3106179947" type="Label" parent="MainLayout/LeftPanel/LVBox"]
+layout_mode = 2
+text = "GRAPH SETTINGS"
+
+[node name="Chk_Physics" type="CheckBox" parent="MainLayout/LeftPanel/LVBox"]
+layout_mode = 2
+button_pressed = true
+text = "Physics Enabled"
+
+[node name="Chk_Grid" type="CheckBox" parent="MainLayout/LeftPanel/LVBox"]
+layout_mode = 2
+text = "Grid Snap"
+
+[node name="L_3260893931" type="Label" parent="MainLayout/LeftPanel/LVBox"]
+layout_mode = 2
+text = "Boundary Shape"
+
+[node name="Opt_Boundary" type="OptionButton" parent="MainLayout/LeftPanel/LVBox"]
+layout_mode = 2
+selected = 1
+item_count = 3
+popup/item_0/text = "None"
+popup/item_0/id = 0
+popup/item_1/text = "Rectangle"
+popup/item_1/id = 1
+popup/item_2/text = "Ellipse"
+popup/item_2/id = 2
+
+[node name="L_591064759" type="Label" parent="MainLayout/LeftPanel/LVBox"]
+layout_mode = 2
+text = "Selection Mode"
+
+[node name="Opt_Selection" type="OptionButton" parent="MainLayout/LeftPanel/LVBox"]
+layout_mode = 2
+selected = 1
+item_count = 3
+popup/item_0/text = "Off"
+popup/item_0/id = 0
+popup/item_1/text = "Solo"
+popup/item_1/id = 1
+popup/item_2/text = "Multi"
+popup/item_2/id = 2
+
+[node name="Sep1" type="HSeparator" parent="MainLayout/LeftPanel/LVBox"]
+layout_mode = 2
+
+[node name="InfoContainer" type="VBoxContainer" parent="MainLayout/LeftPanel/LVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="L_3751041275" type="Label" parent="MainLayout/LeftPanel/LVBox/InfoContainer"]
+layout_mode = 2
+text = "ATOM INFO"
+
+[node name="AtomInfoLabel" type="RichTextLabel" parent="MainLayout/LeftPanel/LVBox/InfoContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+text = "[color=gray]No selection[/color]"
+
+[node name="Sep2" type="HSeparator" parent="MainLayout/LeftPanel/LVBox"]
+layout_mode = 2
+
+[node name="Btn_AddRoot" type="Button" parent="MainLayout/LeftPanel/LVBox"]
+layout_mode = 2
+text = "Add Root Atom (No Parent)"
+
+[node name="Btn_Reset" type="Button" parent="MainLayout/LeftPanel/LVBox"]
+layout_mode = 2
+text = "Reset Progress DB"
+
+[node name="RightCol" type="VBoxContainer" parent="MainLayout"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Graph" parent="MainLayout/RightCol" instance=ExtResource("2_oj3ls")]
+layout_mode = 2
+size_flags_vertical = 3
+database = ExtResource("5_ibh3a")
+
+[node name="BottomPanel" type="PanelContainer" parent="MainLayout/RightCol"]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_uxsok")
+
+[node name="Tabs" type="TabContainer" parent="MainLayout/RightCol/BottomPanel"]
+layout_mode = 2
+current_tab = 0
+
+[node name="MedusaDB" type="VBoxContainer" parent="MainLayout/RightCol/BottomPanel/Tabs"]
+layout_mode = 2
+metadata/_tab_index = 0
+
+[node name="Tree_MedusaDB" type="Tree" parent="MainLayout/RightCol/BottomPanel/Tabs/MedusaDB"]
+layout_mode = 2
+size_flags_vertical = 3
+hide_root = true
+
+[node name="Progress" type="VBoxContainer" parent="MainLayout/RightCol/BottomPanel/Tabs"]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 1
+
+[node name="Tree_Progress" type="Tree" parent="MainLayout/RightCol/BottomPanel/Tabs/Progress"]
+layout_mode = 2
+size_flags_vertical = 3
+hide_root = true
+
+[node name="Internals" type="VBoxContainer" parent="MainLayout/RightCol/BottomPanel/Tabs"]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 2
+
+[node name="Tree_Internals" type="Tree" parent="MainLayout/RightCol/BottomPanel/Tabs/Internals"]
+layout_mode = 2
+size_flags_vertical = 3
+hide_root = true
+
+[node name="AtomContextPanel" type="PanelContainer" parent="."]
+visible = false
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_uxsok")
+
+[node name="CVBox" type="VBoxContainer" parent="AtomContextPanel"]
+layout_mode = 2
+
+[node name="Ctx_Title" type="Label" parent="AtomContextPanel/CVBox"]
+layout_mode = 2
+text = "ATOM NAME"
+horizontal_alignment = 1
+
+[node name="SepC" type="HSeparator" parent="AtomContextPanel/CVBox"]
+layout_mode = 2
+
+[node name="CtxBtn_Add" type="Button" parent="AtomContextPanel/CVBox"]
+layout_mode = 2
+text = "Add Child Node"
+
+[node name="CtxBtn_Link" type="Button" parent="AtomContextPanel/CVBox"]
+layout_mode = 2
+text = "Link to Selected"
+
+[node name="CtxBtn_Unlink" type="Button" parent="AtomContextPanel/CVBox"]
+layout_mode = 2
+text = "Unlink from Selected"
+
+[node name="CtxBtn_Unlock" type="Button" parent="AtomContextPanel/CVBox"]
+layout_mode = 2
+text = "Unlock (Logic)"
+
+[node name="CtxBtn_Lock" type="Button" parent="AtomContextPanel/CVBox"]
+layout_mode = 2
+text = "Force Lock"
+
+[node name="CtxBtn_Delete" type="Button" parent="AtomContextPanel/CVBox"]
+layout_mode = 2
+text = "Delete Atom"

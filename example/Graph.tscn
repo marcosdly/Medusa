@@ -1,0 +1,201 @@
+[gd_scene load_steps=32 format=3 uid="uid://csyh1q8ccm7um"]
+
+[ext_resource type="Script" uid="uid://biugrn3nnw5go" path="res://addons/medusa/nodes/graph.gd" id="1_2e1sv"]
+[ext_resource type="Script" uid="uid://via0ut3qesyy" path="res://addons/medusa/resources/graph_lines/graph_debug_line.gd" id="2_xrn66"]
+[ext_resource type="Script" uid="uid://b7wywvydygly4" path="res://addons/medusa/resources/graph_logic/graph_logic.gd" id="3_7o2cd"]
+[ext_resource type="Script" uid="uid://dw61npi4blhes" path="res://addons/medusa/resources/graph_logic/tag_logic.gd" id="4_7o2cd"]
+[ext_resource type="Script" uid="uid://byr47frtdvjjk" path="res://addons/medusa/resources/graph_forces/graph_force.gd" id="4_8r4r3"]
+[ext_resource type="Script" uid="uid://654y8syiltvt" path="res://addons/medusa/resources/graph_logic/block_logic.gd" id="4_it6el"]
+[ext_resource type="Script" uid="uid://coonbg254yj3b" path="res://addons/medusa/nodes/graph_branch.gd" id="5_dvki1"]
+[ext_resource type="Script" uid="uid://ckxtsh7j56cdx" path="res://addons/medusa/resources/graph_logic/progress_logic.gd" id="5_gro1b"]
+[ext_resource type="Script" uid="uid://c3x0oirwgrsyo" path="res://addons/medusa/resources/graph_forces/gravity_force.gd" id="5_mhit3"]
+[ext_resource type="Script" uid="uid://dqf0ghdh06qdl" path="res://addons/medusa/resources/graph_logic/connections_logic.gd" id="6_gdiik"]
+[ext_resource type="Script" uid="uid://cah2mek25i8i5" path="res://addons/medusa/resources/graph_forces/replusion_force.gd" id="6_uyvnw"]
+[ext_resource type="Script" uid="uid://civibk2it1428" path="res://addons/medusa/resources/graph_forces/spring_force.gd" id="7_mhit3"]
+[ext_resource type="Script" uid="uid://g5j46njmf8u4" path="res://addons/medusa/resources/graph_forces/inertia_force.gd" id="8_uyvnw"]
+[ext_resource type="Texture2D" uid="uid://c3siegv2s8mte" path="res://example/Cursor.png" id="8_xrn66"]
+[ext_resource type="Resource" uid="uid://buylqpvymw141" path="res://example/res/atom_data_1.tres" id="11_tlcl5"]
+[ext_resource type="Resource" uid="uid://cccg8jkdnwixs" path="res://example/res/atom_data_3.tres" id="12_apisw"]
+[ext_resource type="Script" uid="uid://ctm7ljwh1q5ww" path="res://addons/medusa/resources/graph_forces/cluster_replusion_force.gd" id="12_xrn66"]
+[ext_resource type="Resource" uid="uid://dyy4yvhav58qw" path="res://example/res/atom_data_2.tres" id="13_y3e7i"]
+[ext_resource type="Resource" uid="uid://5kk7q1is6scy" path="res://example/res/atom_data_4.tres" id="14_apisw"]
+[ext_resource type="PackedScene" uid="uid://dh8swf32ab1k7" path="res://example/Atom.tscn" id="14_tlcl5"]
+
+[sub_resource type="Resource" id="Resource_xqwki"]
+script = ExtResource("2_xrn66")
+metadata/_custom_type_script = "uid://via0ut3qesyy"
+
+[sub_resource type="Resource" id="Resource_gdiik"]
+script = ExtResource("5_gro1b")
+metadata/_custom_type_script = "uid://ckxtsh7j56cdx"
+
+[sub_resource type="Resource" id="Resource_it6el"]
+script = ExtResource("4_it6el")
+metadata/_custom_type_script = "uid://654y8syiltvt"
+
+[sub_resource type="Resource" id="Resource_gro1b"]
+script = ExtResource("4_7o2cd")
+metadata/_custom_type_script = "uid://dw61npi4blhes"
+
+[sub_resource type="Resource" id="Resource_2cwyf"]
+script = ExtResource("6_gdiik")
+metadata/_custom_type_script = "uid://dqf0ghdh06qdl"
+
+[sub_resource type="Resource" id="Resource_eusvb"]
+script = ExtResource("6_gdiik")
+mode = 2
+metadata/_custom_type_script = "uid://dqf0ghdh06qdl"
+
+[sub_resource type="Resource" id="Resource_1djks"]
+script = ExtResource("8_uyvnw")
+metadata/_custom_type_script = "uid://g5j46njmf8u4"
+
+[sub_resource type="Resource" id="Resource_b3w1k"]
+script = ExtResource("6_uyvnw")
+metadata/_custom_type_script = "uid://cah2mek25i8i5"
+
+[sub_resource type="Resource" id="Resource_xrn66"]
+script = ExtResource("12_xrn66")
+metadata/_custom_type_script = "uid://ctm7ljwh1q5ww"
+
+[sub_resource type="Resource" id="Resource_fhy73"]
+script = ExtResource("7_mhit3")
+metadata/_custom_type_script = "uid://civibk2it1428"
+
+[sub_resource type="Resource" id="Resource_uyvnw"]
+script = ExtResource("5_mhit3")
+metadata/_custom_type_script = "uid://c3x0oirwgrsyo"
+
+[node name="Graph" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_2e1sv")
+graph_lines = SubResource("Resource_xqwki")
+graph_logics = Array[ExtResource("3_7o2cd")]([SubResource("Resource_gdiik"), SubResource("Resource_it6el"), SubResource("Resource_gro1b"), SubResource("Resource_2cwyf"), SubResource("Resource_eusvb")])
+boundary_shape = 1
+cursor_texture = ExtResource("8_xrn66")
+physics_forces = Array[ExtResource("4_8r4r3")]([SubResource("Resource_1djks"), SubResource("Resource_b3w1k"), SubResource("Resource_xrn66"), SubResource("Resource_fhy73"), SubResource("Resource_uyvnw")])
+metadata/_custom_type_script = "uid://biugrn3nnw5go"
+
+[node name="Atom_6" parent="." instance=ExtResource("14_tlcl5")]
+layout_mode = 0
+offset_left = 485.0
+offset_top = 225.0
+offset_right = 545.0
+offset_bottom = 285.0
+
+[node name="Atom_2" parent="." instance=ExtResource("14_tlcl5")]
+layout_mode = 0
+offset_left = 796.0
+offset_top = 459.0
+offset_right = 856.0
+offset_bottom = 519.0
+data = ExtResource("13_y3e7i")
+color = Color(0.8, 1, 0.4, 1)
+
+[node name="Atom_3" parent="." instance=ExtResource("14_tlcl5")]
+layout_mode = 0
+offset_left = 468.0
+offset_top = 459.0
+offset_right = 528.0
+offset_bottom = 519.0
+data = ExtResource("12_apisw")
+connected_paths = Array[NodePath]([NodePath("../Atom_1")])
+color = Color(0.8, 1, 0.4, 1)
+
+[node name="Atom_4" parent="." instance=ExtResource("14_tlcl5")]
+layout_mode = 0
+offset_left = 793.0
+offset_top = 199.0
+offset_right = 853.0
+offset_bottom = 259.0
+data = ExtResource("14_apisw")
+color = Color(0.8, 1, 0.4, 1)
+
+[node name="Atom_5" parent="." instance=ExtResource("14_tlcl5")]
+layout_mode = 0
+offset_left = 613.0
+offset_top = 656.0
+offset_right = 673.0
+offset_bottom = 716.0
+
+[node name="Atom_1" parent="." instance=ExtResource("14_tlcl5")]
+layout_mode = 0
+offset_left = 636.0
+offset_top = 345.0
+offset_right = 696.0
+offset_bottom = 405.0
+data = ExtResource("11_tlcl5")
+connected_paths = Array[NodePath]([NodePath("../Atom_2"), NodePath("../Atom_3")])
+navigation_paths = Dictionary[StringName, NodePath]({
+&"ui_down": NodePath(""),
+&"ui_left": NodePath("../Atom_3"),
+&"ui_right": NodePath("../Atom_2"),
+&"ui_up": NodePath("")
+})
+color = Color(0.8, 1, 0.4, 1)
+
+[node name="GraphBranch" type="Control" parent="."]
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 599.0
+offset_top = -260.0
+offset_right = 649.0
+offset_bottom = -210.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("5_dvki1")
+metadata/_custom_type_script = "uid://coonbg254yj3b"
+
+[node name="Atom_10" parent="GraphBranch" instance=ExtResource("14_tlcl5")]
+layout_mode = 0
+offset_left = -108.0
+offset_top = 56.0
+offset_right = -48.0
+offset_bottom = 116.0
+
+[node name="Atom_9" parent="GraphBranch" instance=ExtResource("14_tlcl5")]
+layout_mode = 0
+offset_left = 47.0
+offset_top = -88.0
+offset_right = 107.0
+offset_bottom = -28.0
+
+[node name="Atom_8" parent="GraphBranch" instance=ExtResource("14_tlcl5")]
+layout_mode = 0
+offset_left = 62.0
+offset_top = 66.0
+offset_right = 122.0
+offset_bottom = 126.0
+connected_paths = Array[NodePath]([NodePath("../Atom_10"), NodePath("../Atom_9")])
+navigation_paths = Dictionary[StringName, NodePath]({
+&"ui_down": NodePath(""),
+&"ui_left": NodePath("../Atom_10"),
+&"ui_right": NodePath("../Atom_9"),
+&"ui_up": NodePath("")
+})
+
+[node name="Atom_7" parent="GraphBranch" instance=ExtResource("14_tlcl5")]
+layout_mode = 0
+offset_left = -139.0
+offset_top = -101.0
+offset_right = -79.0
+offset_bottom = -41.0
+data = ExtResource("11_tlcl5")
+color = Color(0.8, 1, 0.4, 1)
+
+[node name="Atom_11" parent="GraphBranch" instance=ExtResource("14_tlcl5")]
+layout_mode = 0
+offset_left = -35.0
+offset_top = 177.0
+offset_right = 25.0
+offset_bottom = 237.0

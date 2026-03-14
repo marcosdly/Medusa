@@ -1,0 +1,24 @@
+[gd_scene load_steps=7 format=3 uid="uid://dh8swf32ab1k7"]
+
+[ext_resource type="Script" uid="uid://ddiv453e8p2p4" path="res://addons/medusa/nodes/atom.gd" id="1_ud73k"]
+[ext_resource type="AnimationLibrary" uid="uid://bdymxrvyhkb1e" path="res://addons/medusa/themes/theme.tres" id="2_1irsd"]
+[ext_resource type="AnimationLibrary" uid="uid://c6ghu6ytrb0vx" path="res://addons/medusa/themes/unlocked_theme.tres" id="3_wvuxj"]
+[ext_resource type="AnimationLibrary" uid="uid://72tobstaaa4j" path="res://addons/medusa/themes/available_theme.tres" id="4_kri0u"]
+[ext_resource type="AnimationLibrary" uid="uid://bqwlimrss7jbj" path="res://addons/medusa/themes/hidden_theme.tres" id="4_r2qmu"]
+[ext_resource type="AnimationLibrary" uid="uid://bplm1bopd81xs" path="res://addons/medusa/themes/disabled_theme.tres" id="5_kri0u"]
+
+[node name="Atom" type="Control"]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 60.0
+offset_bottom = 60.0
+pivot_offset = Vector2(30, 30)
+script = ExtResource("1_ud73k")
+color = Color(1, 0.6556126, 0.59979993, 1)
+locked_animation_library = ExtResource("2_1irsd")
+unlocked_animation_library = ExtResource("3_wvuxj")
+available_animation_library = ExtResource("4_kri0u")
+hidden_animation_library = ExtResource("4_r2qmu")
+disabled_animation_library = ExtResource("5_kri0u")
+metadata/_custom_type_script = "uid://ddiv453e8p2p4"
