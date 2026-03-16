@@ -1,10 +1,10 @@
 @tool
-@icon("uid://cw8ibpo1m2l82")
+@icon("../icons/graph.png")
 ## The central controller for the node-based graph system.
 ##
-## Manages physics simulation, atom registration, input handling, 
+## Manages physics simulation, atom registration, input handling,
 ## selection/navigation, and line rendering between atoms.
-class_name Graph extends Control
+class_name Graph extends MedusaBase
 
 
 #region Internal
@@ -15,7 +15,7 @@ class AtomContext:
 	var index: int = -1              ## Position in the flat arrays for fast access (0, 1, 2...).
 	var temperature: float = 0.0     ## How long the atom has been sitting still (used for sleep logic).
 	var is_cold: bool = false        ## If true, the atom is "sleeping" and physics calculations are skipped.
-	
+
 	func _init(atom: Atom, gravity_target_node: Control, is_in_hub: bool):
 		self.atom = atom
 		self.gravity_target_node = gravity_target_node
@@ -40,8 +40,8 @@ var _drag_group_offsets: Dictionary = {}   ## [Atom: Vector2] of selected atoms 
 
 ## Registry
 # Physics
-var _atom_contexts: Array[AtomContext] = []    ## List of all managed atoms      
-var _atom_to_index: Dictionary = {}            ## Fast index search: [Atom : Atom_index_in_Arrays]  
+var _atom_contexts: Array[AtomContext] = []    ## List of all managed atoms
+var _atom_to_index: Dictionary = {}            ## Fast index search: [Atom : Atom_index_in_Arrays]
 var _physics_context: Dictionary = {}          ## General data for Force objects (delta, center, atoms index mao)
 var _forces: Array[Vector2] = []               ## Power accumulator (force-battery before use)
 var _masses: Array[float] = []                 ## Atomic masses for inertia calculations
@@ -100,7 +100,7 @@ var custom_boundary_func: Callable # must be added during initialization
 @export_group("Cursor")
 @export var cursor_texture: Texture2D               ## The image used for the selection cursor.
 @export var cursor_size: Vector2 = Vector2(64, 64):
-	set(v): 
+	set(v):
 		cursor_size = v
 		if _cursor_rect: _cursor_rect.size = v; _cursor_rect.pivot_offset = v / 2
 @export var cursor_offset: Vector2 = Vector2.ZERO   ## Shifts the cursor slightly away from the atom's center.
@@ -135,12 +135,12 @@ func wake_up_atom(atom: Atom):
 		_atom_contexts[idx].temperature = 0.0
 
 ## Creates a one-way physical and logical connection between atoms.
-## The function works “surgically.” It does not rebuild the graph registry from scratch or clear the old atom cache, but adds new entries pointwise in O(1) time. 
+## The function works “surgically.” It does not rebuild the graph registry from scratch or clear the old atom cache, but adds new entries pointwise in O(1) time.
 ## This is critically important to ensure that when new connections are added at runtime, the target atom does not accidentally “forget” its old parents.
 func connect_atoms(source: Atom, target: Atom):
 	if not is_instance_valid(source) or not is_instance_valid(target): return
 	source.connect_to(target)
-	
+
 	if not _children_map.has(source): _children_map[source] = []
 	if not target in _children_map[source]: _children_map[source].append(target)
 	if not _parents_map.has(target): _parents_map[target] = []
@@ -151,7 +151,7 @@ func connect_atoms(source: Atom, target: Atom):
 func disconnect_atoms(source: Atom, target: Atom) -> void:
 	if not is_instance_valid(source) or not is_instance_valid(target): return
 	source.disconnect_from(target)
-	
+
 	if _children_map.has(source): _children_map[source].erase(target)
 	if _parents_map.has(target): _parents_map[target].erase(source)
 
@@ -166,10 +166,10 @@ func get_atoms_by_tag(tag: StringName) -> Array[Atom]:
 ## Returns all neighbors of an atom (instantly, without calculations)
 func get_atom_neighbors(atom: Atom, dir: ConnectionDir = ConnectionDir.ANY) -> Array[Atom]:
 	var result: Array[Atom] = []
-	
+
 	if dir == ConnectionDir.ANY or dir == ConnectionDir.OUTBOUND:
 		result.append_array(_children_map.get(atom, []))
-	
+
 	if dir == ConnectionDir.ANY or dir == ConnectionDir.INBOUND:
 		for parent in _parents_map.get(atom, []):
 			if not parent in result: result.append(parent) # Избегаем дубликатов для ANY
@@ -178,10 +178,10 @@ func get_atom_neighbors(atom: Atom, dir: ConnectionDir = ConnectionDir.ANY) -> A
 ## Checks if an atom can be bought (needs at least one unlocked parent).
 func can_unlock_atom(atom: Atom, progress: ProgressDB) -> bool:
 	if not progress or not is_instance_valid(atom) or not atom.data: return false
-	
+
 	for logic in graph_logics:
 		if not logic: continue
-		
+
 		var perm = logic.get_permission(atom, self, progress)
 		match perm:
 			GraphLogic.Return.BLOCK: return false
@@ -198,17 +198,17 @@ signal atom_unhovered(atom: Atom)
 ## Forces a position to stay strictly inside the graph's borders.
 func constrain_to_boundaries(atom: Atom, target_global_pos: Vector2) -> Vector2:
 	if boundary_shape == BoundaryShape.NONE: return target_global_pos
-	
+
 	var atom_scale = atom.get_global_transform().get_scale().x
 	var atom_radius = atom.get_effective_radius() * atom_scale
 	var total_margin = boundary_margin + atom_radius
-	
+
 	var atom_center_global = target_global_pos + (atom.pivot_offset * atom_scale)
-	
+
 	var graph_transform = get_global_transform()
 	var local_pos = graph_transform.affine_inverse() * atom_center_global
 	var clamped_local = local_pos
-	
+
 	if boundary_shape == BoundaryShape.RECTANGLE:
 		var max_x = max(0.1, size.x - total_margin)
 		var max_y = max(0.1, size.y - total_margin)
@@ -220,12 +220,12 @@ func constrain_to_boundaries(atom: Atom, target_global_pos: Vector2) -> Vector2:
 		# Полуоси эллипса
 		var a = max(0.1, (size.x / 2.0) - total_margin)
 		var b = max(0.1, (size.y / 2.0) - total_margin)
-		
+
 		# Математика эллипса: проверяем, находится ли точка внутри (x^2/a^2 + y^2/b^2 <= 1)
 		var normalized_x = offset.x / a
 		var normalized_y = offset.y / b
 		var dist_squared = (normalized_x * normalized_x) + (normalized_y * normalized_y)
-		
+
 		# Если точка снаружи - Проецируем её обратно на границу эллипса
 		if dist_squared > 1.0:
 			var scale_vec = Vector2(a, b)
@@ -237,14 +237,14 @@ func constrain_to_boundaries(atom: Atom, target_global_pos: Vector2) -> Vector2:
 			return custom_boundary_func.call(atom, target_global_pos, self)
 		else:
 			# Если функции нет — границ нет
-			return target_global_pos 
+			return target_global_pos
 	var clamped_global_center = graph_transform * clamped_local
 	return clamped_global_center - (atom.pivot_offset * atom_scale)
 
 ## Aligns a position to the nearest grid point.
 func snap_node_to_grid(node: Control, target_global_pos: Vector2) -> Vector2:
 	if not use_grid_snap or grid_size == Vector2.ZERO: return target_global_pos
-	
+
 	var global_scale = node.get_global_transform().get_scale()
 	var center = target_global_pos + (node.pivot_offset * global_scale)
 	var snapped_center = (center / grid_size).round() * grid_size
@@ -260,14 +260,14 @@ func add_atom(atom: Atom, parent: Node = null) -> void:
 ## Deletes the atom and safely removes all its connections and registry data.
 func remove_atom(atom: Atom) -> void:
 	if not is_instance_valid(atom): return
-	
+
 	if _focused_atom == atom: _focused_atom = null
 	if _hovered_atom == atom: _hovered_atom = null
 	if _current_highlight_source == atom: _current_highlight_source = null
 	if _drag_leader == atom: _drag_leader = null
-	
+
 	if atom in _selected_atoms: _remove_from_selection(atom)
-	
+
 	_unregister_atom(atom)
 	_update_highlights()
 	atom.queue_free()
@@ -282,7 +282,7 @@ func remove_branch(branch: GraphBranch) -> void:
 	var atoms_to_remove = []
 	for ctx in _atom_contexts:
 		if ctx.gravity_target_node == branch or branch.is_ancestor_of(ctx.atom): atoms_to_remove.append(ctx.atom)
-	for atom in atoms_to_remove: 
+	for atom in atoms_to_remove:
 		_unregister_atom(atom)
 	branch.queue_free()
 
@@ -311,9 +311,9 @@ func sync_with_progress(progress: ProgressDB) -> void:
 ## (Useful for checking: “Can the player purchase this ref?”)
 func has_unlocked_neighbor(atom: Atom, progress: ProgressDB, dir: ConnectionDir = ConnectionDir.INBOUND) -> bool:
 	if not progress or not is_instance_valid(atom): return false
-	
-	var neighbors = get_atom_neighbors(atom, dir) 
-	
+
+	var neighbors = get_atom_neighbors(atom, dir)
+
 	for neighbor in neighbors:
 		if is_instance_valid(neighbor) and neighbor.data:
 			if progress.is_unlocked(neighbor.data.id): return true
@@ -329,17 +329,17 @@ func select_initial_atom():
 func select_atom(atom: Atom, force_append: bool = false):
 	if selection_mode == SelectionMode.OFF: return
 	var is_multi_action = force_append or selection_mode == SelectionMode.PERMANENT_MULTIPLE or (Input.is_action_pressed(multi_select_action) and multi_select_action != "")
-	
+
 	if atom == null:
 		_clear_selection()
 		if focus_system == FocusSystem.GODOT: get_viewport().gui_release_focus()
 		return
-	
+
 	if selection_mode == SelectionMode.SOLO or (selection_mode == SelectionMode.MULTIPLE and not is_multi_action):
-		if _selected_atoms.size() == 1 and _selected_atoms[0] == atom: return 
+		if _selected_atoms.size() == 1 and _selected_atoms[0] == atom: return
 		_clear_selection()
 		_add_to_selection(atom)
-	
+
 	elif (selection_mode == SelectionMode.MULTIPLE or selection_mode == SelectionMode.PERMANENT_MULTIPLE) and is_multi_action:
 		if atom in _selected_atoms: _remove_from_selection(atom)
 		else: _add_to_selection(atom)
@@ -356,18 +356,18 @@ func select_neighbor(next_atom: Atom) -> void:
 #region Setup
 func _ready():
 	mouse_filter = Control.MOUSE_FILTER_STOP # Блокирует клики, чтобы ловить выбор фона
-	if not Engine.is_editor_hint(): 
+	if not Engine.is_editor_hint():
 		_setup_cursor()
 		if initial_focus_atom: select_atom(initial_focus_atom)
 	_update_graph_registry() # Первичный запуск
 	_physics_context["atoms_index_map"] = _atom_to_index
-	
+
 	if enable_start_up_modulation:
-		modulate.a = 0.0 
+		modulate.a = 0.0
 		# Симулируем 100 кадров физики "в уме"
 		# Искусственно вызываем процесс с фиксированным delta
-		for i in range(100): _physics_process(0.016) 
-		
+		for i in range(100): _physics_process(0.016)
+
 		var tween = create_tween()
 		tween.tween_property(self, "modulate:a", 1.0, 0.5)
 
@@ -378,9 +378,9 @@ func _setup_cursor():
 	_cursor_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_cursor_rect.size = cursor_size
 	_cursor_rect.pivot_offset = cursor_size / 2
-	
+
 	_cursor_rect.z_index = CURSOR_Z_INDEX
-	
+
 	_cursor_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cursor_rect.visible = false
 	add_child(_cursor_rect)
@@ -394,16 +394,16 @@ func _update_graph_registry():
 	_atom_to_index.clear()
 	_forces.clear()
 	_masses.clear()
-	
+
 	_id_registry.clear()
 	_tag_registry.clear()
 	_children_map.clear()
 	_parents_map.clear()
-	
+
 	_ctx_centers.clear()
 	_ctx_scales.clear()
 	_ctx_radii.clear()
-	
+
 	_draw_positions.clear()
 	_draw_radii.clear()
 	_draw_alphas.clear()
@@ -422,21 +422,21 @@ func _register_atom(atom: Atom, hub: GraphBranch):
 	context.index = _atom_contexts.size()
 	context.is_cold = false
 	_atom_contexts.append(context)
-	_atom_to_index[atom] = context.index 
+	_atom_to_index[atom] = context.index
 	_forces.append(Vector2.ZERO)
 	_masses.append(1.0)
-	
+
 	_ctx_centers.append(Vector2.ZERO)
 	_ctx_scales.append(1.0)
 	_ctx_radii.append(atom.get_effective_radius())
-	
+
 	_draw_positions.append(Vector2.ZERO)
 	_draw_radii.append(0.0)
 	_draw_alphas.append(1.0)
 	_draw_is_highlighted.append(false)
-	
+
 	_add_atom_to_indexes(atom)
-	
+
 	if not Engine.is_editor_hint():
 		atom.setup_focus_system(focus_system)
 		if not atom.clicked.is_connected(_on_atom_clicked): atom.clicked.connect(_on_atom_clicked)
@@ -456,7 +456,7 @@ func _unregister_atom(atom: Atom):
 	if atom.mouse_exited.is_connected(_on_atom_unhovered): atom.mouse_exited.disconnect(_on_atom_unhovered)
 	if atom.drag_started.is_connected(_on_atom_drag_started): atom.drag_started.disconnect(_on_atom_drag_started)
 	if atom.drag_ended.is_connected(_on_atom_drag_ended): atom.drag_ended.disconnect(_on_atom_drag_ended)
-	
+
 	# Удаляем недействительыне ссылки
 	for ctx in _atom_contexts:
 		var other_atom = ctx.atom
@@ -465,7 +465,7 @@ func _unregister_atom(atom: Atom):
 		if atom in other_atom.connected_atoms: other_atom.connected_atoms.erase(atom)
 		# Чистим пути навигации
 		for action in other_atom.navigation_map.keys(): if other_atom.navigation_map[action] == atom: other_atom.navigation_map.erase(action)
-	
+
 	# Очищаем реестры
 	for i in range(_atom_contexts.size() - 1, -1, -1):
 		if _atom_contexts[i].atom == atom:
@@ -473,17 +473,17 @@ func _unregister_atom(atom: Atom):
 			_atom_to_index.erase(atom)
 			_forces.remove_at(i)
 			_masses.remove_at(i)
-			
+
 			_ctx_centers.remove_at(i)
 			_ctx_scales.remove_at(i)
 			_ctx_radii.remove_at(i)
-			
+
 			_draw_positions.remove_at(i)
 			_draw_radii.remove_at(i)
 			_draw_alphas.remove_at(i)
 			_draw_is_highlighted.remove_at(i)
-			
-			for j in range(i, _atom_contexts.size()): 
+
+			for j in range(i, _atom_contexts.size()):
 				_atom_contexts[j].index = j
 				_atom_to_index[_atom_contexts[j].atom] = j
 			break
@@ -492,7 +492,7 @@ func _unregister_atom(atom: Atom):
 ## Sorts the atom into search dictionaries (by ID, tags, and connections) for instant lookup.
 func _add_atom_to_indexes(atom: Atom) -> void:
 	if not is_instance_valid(atom): return
-	
+
 	# Регистрация данных в базе и тегах
 	if atom.data:
 		if not Engine.is_editor_hint() and database: database.register_resource(atom.data)
@@ -503,13 +503,13 @@ func _add_atom_to_indexes(atom: Atom) -> void:
 		for tag in atom.data.tags:
 			if not _tag_registry.has(tag): _tag_registry[tag] = []
 			if not atom in _tag_registry[tag]: _tag_registry[tag].append(atom)
-	
+
 	# Инициализация связей, заданных в Инспекторе
 	if not _children_map.has(atom): _children_map[atom] = []
 	if not _parents_map.has(atom): _parents_map[atom] = []
-	
+
 	for child in atom.connected_atoms:
-		if is_instance_valid(child): 
+		if is_instance_valid(child):
 			if not child in _children_map[atom]: _children_map[atom].append(child)
 			if not _parents_map.has(child): _parents_map[child] = []
 			if not atom in _parents_map[child]: _parents_map[child].append(atom)
@@ -527,13 +527,13 @@ func _remove_atom_from_indexes(atom: Atom) -> void:
 			if _tag_registry.has(tag):
 				_tag_registry[tag].erase(atom)
 				if _tag_registry[tag].is_empty(): _tag_registry.erase(tag)
-	
+
 	# Очистка мертвых связей у соседей
 	if _children_map.has(atom):
 		for child in _children_map[atom]:
 			if _parents_map.has(child): _parents_map[child].erase(atom)
 		_children_map.erase(atom)
-	
+
 	if _parents_map.has(atom):
 		for parent in _parents_map[atom]:
 			if _children_map.has(parent): _children_map[parent].erase(atom)
@@ -550,8 +550,8 @@ func _process(delta):
 		if any_awake: queue_redraw()
 	else:
 		queue_redraw()
-	
-	if not Engine.is_editor_hint(): 
+
+	if not Engine.is_editor_hint():
 		_process_cursor(delta)
 		if is_instance_valid(_drag_leader):
 			for follower in _drag_group_offsets:
@@ -560,7 +560,7 @@ func _process(delta):
 				var target_pos = _drag_leader.global_position + offset
 				target_pos = snap_node_to_grid(follower, target_pos)
 				follower.global_position = constrain_to_boundaries(follower, target_pos)
-		
+
 		var lerp_speed = 1.0 - exp(-10.0 * delta)
 		for ctx in _atom_contexts:
 			var atom = ctx.atom
@@ -572,14 +572,14 @@ func _process_cursor(delta: float):
 	if not is_instance_valid(_cursor_rect): return
 	if is_instance_valid(_focused_atom) and _focused_atom.is_visible_in_tree():
 		if _focused_atom.block_focus: return
-		
+
 		var atom_global_scale = _focused_atom.get_global_transform().get_scale()
 		var atom_global_center = _focused_atom.global_position + (_focused_atom.pivot_offset * atom_global_scale)
-		
+
 		var cursor_half_size = (_cursor_rect.size / 2.0) * _cursor_rect.get_global_transform().get_scale()
 		var target_global_pos = atom_global_center - cursor_half_size + cursor_offset
-		
-		if not _cursor_rect.visible: 
+
+		if not _cursor_rect.visible:
 			_cursor_rect.visible = true
 			_cursor_rect.global_position = target_global_pos
 		else:
@@ -589,7 +589,7 @@ func _process_cursor(delta: float):
 
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint() or not physics_enabled: return
-	
+
 	## Синхронизируем глобальные позиции и плавно лерпим радиусы атомов для физики
 	var count = _atom_contexts.size()
 	for i in range(count):
@@ -598,53 +598,53 @@ func _physics_process(delta: float) -> void:
 		var parent_transform = atom.get_parent().get_global_transform()
 		var ps = parent_transform.get_scale()
 		var target_r = atom.get_effective_radius()
-		
+
 		if abs(_ctx_radii[i] - target_r) < 0.05: _ctx_radii[i] = target_r
 		else: _ctx_radii[i] = lerpf(_ctx_radii[i], target_r, 0.1)
-			
+
 		_ctx_scales[i] = (ps.x + ps.y) * 0.5
 		_ctx_centers[i] = parent_transform * (atom.position + atom.pivot_offset)
-	
+
 	## Строим общую пространственную сетку
 	for key in _spatial_grid.keys(): _spatial_grid[key].clear()
 	for i in range(count):
 		var cell = Vector2i((_ctx_centers[i] / spatial_grid_size).floor())
-		
+
 		# Если ячейки еще нет, создаем массив ОДИН раз за всю игру
 		if not _spatial_grid.has(cell): _spatial_grid[cell] = []
 		_spatial_grid[cell].append(i)
-	
+
 	## Упаковываем физический контекст
 	_forces.fill(Vector2.ZERO)
 	_masses.fill(1.0)
-	
+
 	_physics_context["global_center"] = get_global_rect().get_center()
 	_physics_context["delta"] = delta
 	_physics_context["spatial_grid"] = _spatial_grid
 	_physics_context["centers"] = _ctx_centers
 	_physics_context["scales"] = _ctx_scales
 	_physics_context["radii"] = _ctx_radii
-	
+
 	## Применяем тепловую ауру и пробуждение по связям
 	_apply_spatial_heat(_spatial_grid)
-	
+
 	## Расчет сил
 	for force in physics_forces: if force: force.calculate_mass(_atom_contexts, _masses, _physics_context)
 	for force in physics_forces: if force: force.apply_force(_atom_contexts, _forces, _physics_context)
-	
+
 	## Интеграция скоростей
 	for ctx in _atom_contexts:
 		var atom = ctx.atom
 		if atom.is_static or atom.is_dragging or ctx.is_cold: continue
-		
+
 		var i = ctx.index
 		var parent_transform = atom.get_parent().get_global_transform()
 		var local_force = parent_transform.affine_inverse().basis_xform(_forces[i])
-		
+
 		atom.velocity += local_force / _masses[i]
 		atom.velocity *= friction
 		if max_speed > 0: atom.velocity = atom.velocity.limit_length(max_speed)
-		
+
 		if atom.velocity.length_squared() < sleep_treshhold * sleep_treshhold:
 			atom.velocity = Vector2.ZERO
 			ctx.temperature += delta
@@ -652,7 +652,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			ctx.temperature = 0.0
 			atom.position += atom.velocity
-			
+
 			## Границы
 			if boundary_shape != BoundaryShape.NONE:
 				var constrained = constrain_to_boundaries(atom, atom.global_position)
@@ -665,32 +665,32 @@ func _physics_process(delta: float) -> void:
 func _apply_spatial_heat(grid: Dictionary) -> void:
 	var wake_sq = heat_wake_radius * heat_wake_radius
 	var wake_speed_sq = (sleep_treshhold * 2.0) * (sleep_treshhold * 2.0)
-	
+
 	for i in range(_atom_contexts.size()):
 		var ctx = _atom_contexts[i]
 		var atom = ctx.atom
-		
+
 		# Атом "горячий", если его тащат мышкой или он летит быстрее порога
 		var is_hot = atom.is_dragging or atom.velocity.length_squared() > wake_speed_sq
-		
+
 		if is_hot:
 			ctx.is_cold = false # Горячий атом сам спать не должен
 			ctx.temperature = 0.0
-			
+
 			var cell = Vector2i((_ctx_centers[i] / spatial_grid_size).floor())
 			for dx in range(-1, 2):
 				for dy in range(-1, 2):
 					var ncell = cell + Vector2i(dx, dy)
 					if not grid.has(ncell): continue
-					
+
 					for j in grid[ncell]:
 						if i == j or not _atom_contexts[j].is_cold: continue
-						
+
 						var dist_sq = _ctx_centers[i].distance_squared_to(_ctx_centers[j])
 						if dist_sq < wake_sq * _ctx_scales[j]:
 							_atom_contexts[j].is_cold = false
 							_atom_contexts[j].temperature = 0.0
-		
+
 		# Передача тепла по жестким связям (если атом проснулся - будит соседей по паутине)
 		if not ctx.is_cold:
 			for connected in atom.connected_atoms:
@@ -702,10 +702,10 @@ func _apply_spatial_heat(grid: Dictionary) -> void:
 func _draw():
 	if Engine.is_editor_hint() and boundary_shape != BoundaryShape.NONE: _draw_boundaries()
 	if _atom_contexts.is_empty(): return
-	
+
 	var inverse_transform = get_global_transform().affine_inverse()
 	var hl_source = _current_highlight_source if highlight_mode != HighlightMode.OFF else null
-	
+
 	if _draw_positions.size() != _atom_contexts.size(): return
 	for ctx in _atom_contexts:
 		var atom = ctx.atom
@@ -717,7 +717,7 @@ func _draw():
 		_draw_radii[i] = _ctx_radii[i] * atom_global_scale / graph_global_scale
 		_draw_alphas[i] = atom.modulate.a
 		_draw_is_highlighted[i] = (atom == hl_source)
-	
+
 	for ctx in _atom_contexts:
 		var node_a = ctx.atom
 		if not is_instance_valid(node_a): continue
@@ -726,13 +726,13 @@ func _draw():
 		var id_a = node_a.get_instance_id()
 		var style: GraphLine = node_a.graph_lines if node_a.graph_lines else graph_lines
 		if not style: continue
-		
+
 		## Связь
 		for node_b in node_a.connected_atoms:
 			if not is_instance_valid(node_b): continue
 			var idx_b = _atom_to_index.get(node_b, -1)
 			if idx_b == -1: continue
-			
+
 			var is_primary = id_a < node_b.get_instance_id()
 			var is_conn_mutual = node_a in node_b.connected_atoms
 
@@ -743,33 +743,33 @@ func _draw():
 			var nav_bw = false
 			for act in node_b.navigation_map:
 				if node_b.navigation_map[act] == node_a: nav_bw = true; break
-			
+
 			var pair_has_nav = nav_fw or nav_bw
 			var pair_has_conn = true # Мы уже в цикле соединений
-			
+
 			_draw_line_between(style, i, idx_b, pos_a, true, nav_fw, is_conn_mutual, (nav_fw and nav_bw), is_primary, pair_has_conn, pair_has_nav)
-		
+
 		## Навигация
 		for action in node_a.navigation_map:
 			var node_b = node_a.navigation_map[action]
 			if not is_instance_valid(node_b): continue
 			# Пропускаем, если уже нарисовали как соединение (чтобы не дублировать)
-			if node_b in node_a.connected_atoms: continue 
-			
+			if node_b in node_a.connected_atoms: continue
+
 			var idx_b = _atom_to_index.get(node_b, -1)
 			if idx_b == -1: continue
-			
+
 			var is_primary = id_a < node_b.get_instance_id()
 			var nav_mutual = false
 			for act in node_b.navigation_map:
 				if node_b.navigation_map[act] == node_a: nav_mutual = true; break
-			
+
 			# Проверяем наличие ЛЮБОГО соединения между ними
 			var conn_fw = node_b in node_a.connected_atoms
 			var conn_bw = node_a in node_b.connected_atoms
 			var pair_has_conn = conn_fw or conn_bw
 			var pair_has_nav = true # Мы в цикле навигации
-			
+
 			_draw_line_between(style, i, idx_b, pos_a, false, true, false, nav_mutual, is_primary, pair_has_conn, pair_has_nav)
 
 func _draw_line_between(style: GraphLine, i: int, j: int, pos_a: Vector2, has_conn: bool, has_nav: bool, conn_mutual: bool, nav_mutual: bool, is_primary: bool, pair_has_conn: bool, pair_has_nav: bool):
@@ -789,7 +789,7 @@ func _draw_line_between(style: GraphLine, i: int, j: int, pos_a: Vector2, has_co
 	_line_render_params.alpha = alpha
 	_line_render_params.highlighted = is_hl
 	_line_render_params.highlight_color = highlight_line_color
-	
+
 	_line_render_params.pair_has_conn = pair_has_conn
 	_line_render_params.pair_has_nav = pair_has_nav
 
@@ -804,11 +804,11 @@ func _draw_boundaries():
 		var margin_vector = Vector2(boundary_margin, boundary_margin)
 		var rect = Rect2(margin_vector, size - margin_vector * 2)
 		draw_rect(rect, color, false, 2.0)
-		
+
 	elif boundary_shape == BoundaryShape.ELLIPSE:
 		var radius_x = (size.x / 2.0) - boundary_margin
 		var radius_y = (size.y / 2.0) - boundary_margin
-		
+
 		var points = PackedVector2Array()
 		var steps = 64
 		for i in range(steps + 1):
@@ -817,7 +817,7 @@ func _draw_boundaries():
 			var py = center.y + sin(angle) * radius_y
 			points.append(Vector2(px, py))
 		draw_polyline(points, color, 2.0)
-	var size_px = 12.0 
+	var size_px = 12.0
 	draw_line(center - Vector2(size_px, 0), center + Vector2(size_px, 0), center_color, 2.0)
 	draw_line(center - Vector2(0, size_px), center + Vector2(0, size_px), center_color, 2.0)
 	draw_circle(center, 2.0, center_color)
@@ -828,7 +828,7 @@ func _draw_boundaries():
 func _gui_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint(): return
 	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed: 
+		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			if background_click_input: select_atom(null); accept_event()
 	if event is InputEventMouseMotion:
 		if _hovered_atom == null and _current_highlight_source != null:
@@ -840,7 +840,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint() or selection_mode == SelectionMode.OFF: return
 	if not is_instance_valid(_focused_atom): return
 	if focus_system == FocusSystem.GODOT: return
-	
+
 	## MEDUSA
 	if not event.is_pressed() or event.is_echo(): return
 	for action: StringName in _focused_atom.navigation_map:
@@ -884,7 +884,7 @@ func _clear_selection():
 #region Hover & Highlighting
 func _update_highlights():
 	if highlight_mode == HighlightMode.OFF or Engine.is_editor_hint(): return
-	
+
 	if _highlight_update_queued: return # Если обновление уже запланировано, ждем конца кадра
 	_highlight_update_queued = true     # Установка очереди
 	call_deferred("_apply_highlights")  # Откладываем выполнение до конца кадра
@@ -892,7 +892,7 @@ func _update_highlights():
 func _apply_highlights():
 	_highlight_update_queued = false
 	_current_highlight_source = null
-	
+
 	# Hover имеет приоритет
 	if (highlight_mode in [HighlightMode.HOVER_ONLY, HighlightMode.HOVER_AND_FOCUS]):
 		if is_instance_valid(_hovered_atom):
@@ -902,16 +902,16 @@ func _apply_highlights():
 			for ctx in _atom_contexts:
 				if is_instance_valid(ctx.atom): ctx.atom._target_alpha = 1.0
 			return  # ← выходим, не даём фокусу перехватить управление
-	
+
 	# Только если режим FOCUS_ONLY — используем фокус
 	if highlight_mode == HighlightMode.FOCUS_ONLY and is_instance_valid(_focused_atom):
 		_current_highlight_source = _focused_atom
-	
+
 	# Применяем
 	for ctx in _atom_contexts:
 		var atom = ctx.atom
 		if not is_instance_valid(atom): continue
-		
+
 		if _current_highlight_source == null: atom._target_alpha = 1.0
 		else: atom._target_alpha = 1.0 if _is_atom_connected(atom, _current_highlight_source) else dim_opacity
 
@@ -919,7 +919,7 @@ func _apply_highlights():
 func _is_atom_connected(node_a: Atom, node_b: Atom) -> bool:
 	if node_a == node_b: return true # Сам атом
 	if node_a in node_b.connected_atoms or node_b in node_a.connected_atoms: return true # Связи/Наивгация
-	
+
 	for action in node_a.navigation_map: if node_a.navigation_map[action] == node_b: return true
 	for action in node_b.navigation_map: if node_b.navigation_map[action] == node_a: return true
 	return false
@@ -968,18 +968,18 @@ func _on_atom_drag_started(atom: Atom):
 	if idx != -1:
 		_atom_contexts[idx].is_cold = false
 		_atom_contexts[idx].temperature = 0.0
-	
+
 	if not multi_drag_enabled: return
 	if atom in _selected_atoms and _selected_atoms.size() > 1:
 		_drag_leader = atom
 		_drag_group_offsets.clear()
-		
+
 		for follower in _selected_atoms:
 			if follower == _drag_leader: continue
 			_drag_group_offsets[follower] = follower.global_position - _drag_leader.global_position
-			
+
 			follower.is_dragging = true
-			
+
 			var fidx = _atom_to_index.get(follower, -1)
 			if fidx != -1:
 				_atom_contexts[fidx].is_cold = false
@@ -994,7 +994,7 @@ func _on_atom_drag_ended(atom: Atom):
 				if not follower.is_hovered: _on_atom_unhovered(follower)
 		_drag_leader = null
 		_drag_group_offsets.clear()
-	
+
 	if not atom.is_hovered: _on_atom_unhovered(atom)
 	else: _on_atom_hovered(atom)
 #endregion

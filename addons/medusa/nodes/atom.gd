@@ -1,6 +1,6 @@
 @tool
-@icon("uid://c18jeytdijoor")
-class_name Atom extends Control
+@icon("../icons/atom.png")
+class_name Atom extends MedusaBase
 
 
 ## Components
@@ -59,18 +59,18 @@ var navigation_map: Dictionary[StringName, Atom] = {}
 @export_category("Visuals")
 @export var radius: float = 30.0:              ## Base visual size of the atom.
 	set(value):
-		if is_equal_approx(radius, value): return 
+		if is_equal_approx(radius, value): return
 		radius = value
-		_update_size() 
+		_update_size()
 		queue_redraw()
 @export var radius_scale: float = 0.0:         ## How much the atom grows for each connection it has.
 	set(value):
-		if is_equal_approx(radius_scale, value): return 
+		if is_equal_approx(radius_scale, value): return
 		radius_scale = value
-		_update_size() 
+		_update_size()
 		queue_redraw()
 @export var atom_scale: Vector2 = Vector2.ONE: ## Target visual scale (used for hover or selection effects).
-	set(value): 
+	set(value):
 		if atom_scale == value: return
 		atom_scale = value
 		if Engine.is_editor_hint():
@@ -191,7 +191,7 @@ func _init_components() -> void:
 ## [Internal] Resolves NodePaths into real Atom references for physical links.
 func _update_connection_links() -> void:
 	if not is_node_ready(): return
-	if Engine.is_editor_hint(): connected_atoms.clear() 
+	if Engine.is_editor_hint(): connected_atoms.clear()
 	for path in connected_paths:
 		if path.is_empty(): continue
 		var node = get_node_or_null(path)
@@ -233,7 +233,7 @@ func _update_size() -> void:
 	if not is_node_ready(): return # Защита от преждевременных сеттеров
 	var r = get_effective_radius()
 	var new_size := Vector2(r * 2, r * 2)
-	
+
 	if icon: new_size = icon.get_size()
 	if size != new_size:
 		custom_minimum_size = new_size
@@ -244,7 +244,7 @@ func _update_icon() -> void:
 	if not is_node_ready(): return # Защита от преждевременных сеттеров
 	_texture_rect.texture = icon
 	_texture_rect.visible = (icon != null)
-	
+
 	if icon:
 		var img = icon.get_image()
 		if img: click_mask = BitMap.new(); click_mask.create_from_image_alpha(img)
@@ -260,15 +260,15 @@ func _draw() -> void:
 func _change_library():
 	if not _animation_player: return # NOTE Подстраховка (хотя к этмоу моменту _animation_player уже существует)
 	var new_lib = _get_active_library()
-	
+
 	if _animation_player.has_animation_library(""):
 		if _animation_player.get_animation_library("") == new_lib: return
 		_animation_player.remove_animation_library("")
-	
+
 	if new_lib:
 		_animation_player.add_animation_library("", new_lib)
 		if _animation_player.has_animation("RESET"): _animation_player.play("RESET"); _animation_player.advance(0)
-	
+
 	current_state_id = ""
 	_update_state()
 
@@ -287,7 +287,7 @@ func _apply_state(id: String, anim_name: String) -> void:
 
 func _get_active_library() -> AnimationLibrary:
 	if not data: return disabled_animation_library
-	
+
 	var lib: AnimationLibrary = null
 	match status:
 		Status.LOCKED:    lib = data.locked_animation_library if data and data.locked_animation_library else locked_animation_library
@@ -305,29 +305,29 @@ func _process(_delta: float) -> void:
 	if is_dragging and drag_input:
 		var parent = get_parent()
 		if parent and parent.get("drag_input") == false: return
-		
+
 		# Желаемый центр = Мышь + наше смещение
 		# Новая позиция (верхний левый угол) = Центр - (Половина размера * масштаб)
 		var global_scale = get_global_transform().get_scale() # учитиваем масштаб Графа
 		var target_center = get_global_mouse_position() + _drag_offset
 		var target_pos = target_center - (pivot_offset * global_scale)
-		
+
 		## ПРОВЕРКА ГРАНИЦ ГРАФА
 		var ancestor = get_parent()
 		var graph: Graph = null
-		
+
 		while ancestor:
 			if ancestor is Graph: graph = ancestor; break
 			ancestor = ancestor.get_parent()
-		if graph: 
+		if graph:
 			target_pos = graph.snap_node_to_grid(self, target_pos)       # Прилипаем к сетке
 			target_pos = graph.constrain_to_boundaries(self, target_pos) # Не даем выйти за края
-		
+
 		global_position = target_pos
 
 func _gui_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint(): return
-	
+
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
@@ -344,7 +344,7 @@ func _has_point(point: Vector2) -> bool:
 	if not Rect2(Vector2.ZERO, size).has_point(point): return false
 	if click_mask: # Если есть маска, проверяем прозрачность конкретного пикселя
 		# Масштабируем локальную точку под размер BitMap (текстуры)
-		var mask_size = Vector2(click_mask.get_size()) 
+		var mask_size = Vector2(click_mask.get_size())
 		var relative_point = Vector2i(point * (mask_size / size))
 		if Rect2i(Vector2i.ZERO, click_mask.get_size()).has_point(relative_point):
 			return click_mask.get_bitv(relative_point)
